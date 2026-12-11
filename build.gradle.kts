@@ -1,3 +1,4 @@
+import org.jetbrains.intellij.platform.gradle.IntelliJPlatformType
 import org.jetbrains.intellij.platform.gradle.TestFrameworkType
 
 plugins {
@@ -59,7 +60,13 @@ intellijPlatform {
 
     pluginVerification {
         ides {
-            recommended()
+            // The oldest supported build, so problems on it show up too.
+            ide(IntelliJPlatformType.IntellijIdeaUltimate, providers.gradleProperty("platformVersion").get())
+            // The compat factory's target (set as a Gradle property); 2026.3 outside the factory.
+            ide(
+                provider { IntelliJPlatformType.IntellijIdeaUltimate },
+                providers.gradleProperty("compatFactoryTargetIde").orElse("2026.3"),
+            )
         }
     }
 }
