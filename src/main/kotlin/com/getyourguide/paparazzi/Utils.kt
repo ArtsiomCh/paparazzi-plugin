@@ -1,7 +1,6 @@
 package com.getyourguide.paparazzi
 
 import com.getyourguide.paparazzi.service.Snapshot
-import com.intellij.openapi.application.ApplicationManager
 import com.intellij.openapi.application.ModalityState
 import com.intellij.openapi.application.ReadAction
 import com.intellij.openapi.editor.CaretModel
@@ -12,7 +11,6 @@ import com.intellij.openapi.project.Project
 import com.intellij.openapi.project.modules
 import com.intellij.openapi.project.rootManager
 import com.intellij.openapi.roots.ProjectFileIndex
-import com.intellij.openapi.util.Computable
 import com.intellij.openapi.util.io.FileUtil
 import com.intellij.openapi.vfs.LocalFileSystem
 import com.intellij.openapi.vfs.VirtualFile
@@ -132,9 +130,7 @@ private fun VirtualFile.snapshotName(qualifiedTestName: String): String {
 
 private fun Project.moduleForFile(file: VirtualFile): Module? {
     if (isDefault) return null
-    return ApplicationManager.getApplication().runReadAction(Computable {
-        ProjectFileIndex.getInstance(this).getModuleForFile(file)
-    })
+    return ProjectFileIndex.getInstance(this).getModuleForFile(file)
 }
 
 private fun Project.recordedSnapshots(file: VirtualFile): List<VirtualFile> {
