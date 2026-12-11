@@ -1,15 +1,18 @@
 package com.getyourguide.paparazzi
 
 import com.getyourguide.paparazzi.service.Snapshot
+import com.intellij.openapi.application.ApplicationManager
 import com.intellij.openapi.application.ModalityState
 import com.intellij.openapi.application.ReadAction
 import com.intellij.openapi.editor.CaretModel
 import com.intellij.openapi.fileEditor.FileEditor
 import com.intellij.openapi.fileEditor.TextEditor
-import com.intellij.openapi.module.ModuleUtilCore
+import com.intellij.openapi.module.Module
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.project.modules
 import com.intellij.openapi.project.rootManager
+import com.intellij.openapi.roots.ProjectFileIndex
+import com.intellij.openapi.util.Computable
 import com.intellij.openapi.util.io.FileUtil
 import com.intellij.openapi.vfs.LocalFileSystem
 import com.intellij.openapi.vfs.VirtualFile
@@ -127,12 +130,19 @@ private fun VirtualFile.snapshotName(qualifiedTestName: String): String {
     return nameWithoutExtension.substringAfter(qualifiedTestName + "_")
 }
 
+private fun Project.moduleForFile(file: VirtualFile): Module? {
+    if (isDefault) return null
+    return ApplicationManager.getApplication().runReadAction(Computable {
+        ProjectFileIndex.getInstance(this).getModuleForFile(file)
+    })
+}
+
 private fun Project.recordedSnapshots(file: VirtualFile): List<VirtualFile> {
     val modulePath = modulePath(file)
     return if (modulePath != null) {
         LocalFileSystem.getInstance().findFileByPath(modulePath)?.findChild("src")?.findChild("test")
     } else {
-        ModuleUtilCore.findModuleForFile(file, this)?.rootManager?.contentRoots?.find { it.name == "test" }
+        moduleForFile(file)?.rootManager?.contentRoots?.find { it.name == "test" }
     }?.findChild("snapshots")?.findChild("images")?.children?.toList() ?: emptyList()
 }
 
